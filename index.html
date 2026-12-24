@@ -1300,7 +1300,7 @@ function start(c){
   notice(`${stage.name}\n${stage.trait}`+(matchMedia('(pointer:fine)').matches?'\n矢印キーで移動、スペースで陣地':''),7);
 }
 // 勝ち・引き分け・負けでもらえるコイン。時間が長いほど、相手が強いほど多い
-function prize(rank,n){return Math.round((!rank?winner<0?70+n*5:60+n*30:rank===n-1?45:n===3?75:rank===1?95:65)*[.6,1,1.5][rule.len]*[.7,1,1.4][rule.lv]*mygear().luck/5)*5}
+function prize(rank,n){return Math.round((!rank?winner<0?70+n*5:60+n*30:rank===n-1?45:n===3?75:rank===1?95:65)*[.6,1,1.5][rule.len]*[.7,1,1.4][rule.lv]*mygear().luck/10)*5}
 function result(){
   phase='over';$('big').textContent='';const n=heroes.length,all=heroes.map(h=>({side:h.side,kind:h.kind,c:count(h.side)})).sort((a,b)=>b.c-a.c||a.side-b.side),rank=c=>all.filter(o=>o.c>c).length;
   winner=all[0].c===all[1].c?-1:all[0].side;last=all[n-1].c<all[n-2].c?all[n-1].side:-1;const mine=rank(all.find(o=>!o.side).c);
