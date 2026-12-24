@@ -106,6 +106,8 @@ label input{position:absolute;opacity:0;inset:0}
 #res .rk{display:grid;grid-template-columns:3em 40px 1fr auto;align-items:center;gap:8px;font-size:17px;line-height:1.2;text-align:left;padding:2px 0}#res .rk img{width:38px;height:38px;border-radius:50%;background:#dfe8cf;border:3px solid var(--c)}#res .rk.me{color:#ffd65c}
 #s-mode .set{grid-template-columns:3em 1fr}#s-mode .set b{font-size:17px}
 .chips{display:flex;gap:7px}.chips label{flex:1}.chips span{display:grid;place-items:center;min-height:46px;border-radius:17px 21px 16px 22px;background:#14220bb3;font-weight:800;font-size:18px;white-space:nowrap}
+.chips.fit label{flex:auto}.chips.fit span{padding:0 7px;font-size:17px}
+#go small{margin-top:2px}
 .chips input:checked+span{background:#ffd65c;color:#3b2412;text-shadow:none;box-shadow:inset 0 0 0 3px #ffd65c,inset 0 0 0 5px #a8741c80,0 3px 8px #0006}
 #ppl-say{font-size:14px;font-weight:800;line-height:1.3;padding-left:3.6em;margin:-5px 0 0;color:#ffe9a8}#s-mode .patch{font-size:19px}#s-mode .patch small{font-weight:800}
 @media(max-width:699px){#menu.deep::before{-webkit-mask:linear-gradient(#0007,#0000 20%,#0000 36%,#000c 60%,#000e);mask:linear-gradient(#0007,#0000 20%,#0000 36%,#000c 60%,#000e)}}
@@ -238,10 +240,11 @@ label input{position:absolute;opacity:0;inset:0}
         <label><input type="radio" name="len" id="len-0" value="0"><span>30秒</span></label>
         <label><input type="radio" name="len" id="len-1" value="1" checked><span>60秒</span></label>
         <label><input type="radio" name="len" id="len-2" value="2"><span>90秒</span></label></div></div>
-      <div class="set"><b>CPU</b><div class="chips" role="radiogroup" aria-label="CPU">
-        <label><input type="radio" name="lv" id="lv-0" value="0"><span>よわい</span></label>
+      <div class="set"><b>CPU</b><div class="chips fit" role="radiogroup" aria-label="CPUの強さ">
+        <label><input type="radio" name="lv" id="lv-3" value="3"><span>とても弱い</span></label>
+        <label><input type="radio" name="lv" id="lv-0" value="0"><span>弱い</span></label>
         <label><input type="radio" name="lv" id="lv-1" value="1" checked><span>ふつう</span></label>
-        <label><input type="radio" name="lv" id="lv-2" value="2"><span>つよい</span></label></div></div>
+        <label><input type="radio" name="lv" id="lv-2" value="2"><span>強い</span></label></div></div>
       <div class="row two"><button class="main" id="go" type="button">CPUと対戦</button><button class="patch" id="net" type="button">通信対戦</button></div>
       <button class="plain" id="mode-back" type="button">装備にもどる</button>
     </div>
@@ -285,7 +288,7 @@ label input{position:absolute;opacity:0;inset:0}
 const $=id=>document.getElementById(id);
 const SECS=[30,60,90];
 // CPUの強さ: rest=陣地を取ってから次に動くまでの秒数, look=候補地点を比べる数
-const CPU=[{rest:1.5,look:2},{rest:.75,look:5},{rest:.2,look:18}];
+const CPU=[{rest:1.5,look:2},{rest:.75,look:5},{rest:.2,look:18},{rest:3.2,look:1}];   // 番号は 0=弱い 1=ふつう 2=強い 3=とても弱い
 const FX=20,FZ=30;       // フィールドの半分の幅と奥行き(全体は40×60。スマホ画面に入る幅は約10)
 const CELL=1.25,NX=FX*2/CELL,NZ=FZ*2/CELL,TOP=.36;  // ブロックの一辺 / 横と奥の数 / ブロックの高さ
 const STUN=1.1,TAU=Math.PI*2;
@@ -1037,6 +1040,7 @@ function think(h,lv){
 }
 // 相手の装備は強さに合わせてくじ引きする
 function foeKit(lv){
+  if(lv===3)return gear('hand');   // とても弱い: いつも素手
   const r=a=>a[Math.floor(Math.random()*a.length)],w=ITEMS.filter(i=>!i.sup&&i.star<=[1,3,3][lv]),s=ITEMS.filter(i=>i.sup&&i.id!=='cat'&&(lv>1||i.star<3));
   return gear(r(w).id,lv===2?3+Math.floor(Math.random()*2):1,lv&&Math.random()<lv*.45?r(s).id:'',lv||1);
 }
@@ -1169,7 +1173,7 @@ function iris(next){
 // ---- 通信対戦 ----
 // 部屋を作った人の端末が審判。ほかの端末は自分の動きと行動だけを送り、審判がみんなに配る。
 // 番号(s)は審判から見た並び。手元では自分がいつも0番(青)になるように読みかえる
-const SITE='https://keiokawa.github.io/stuffed-and-squished/',VER=2,CODE=/^\d{5}$/;
+const SITE='https://keiokawa.github.io/stuffed-and-squished/',VER=3,CODE=/^\d{5}$/;
 let net=null,invite=(location.hash.match(/^#(\d{5})$/)||[])[1]||'';
 const online=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname),guest=()=>!!net&&net.live&&!net.host;
 const here=s=>(s-net.me+net.n)%net.n,there=i=>(i+net.me)%net.n,num=(v,a,b)=>Number.isFinite(v)?clamp(v,a,b):0,r2=v=>Math.round(v*100)/100;
@@ -1274,7 +1278,7 @@ async function enterRoom(code){
       if(m.k==='bye')return leave('部屋の主が、部屋を閉じました。');
       if(m.k==='go'&&m.c&&Array.isArray(m.c.ps)&&m.c.ps.length>1&&m.c.ps.length<5){
         const ps=m.c.ps.map(p=>({k:safeKind(p&&p.k),g:safeGear(p&&p.g),cpu:!!(p&&p.cpu)})),i=Math.round(num(m.i,1,ps.length-1));
-        const c={st:Math.round(num(m.c.st,0,7)),len:Math.round(num(m.c.len,0,2)),lv:Math.round(num(m.c.lv,0,2)),team:!!m.c.team&&ps.length===4,ps:[...ps.slice(i),...ps.slice(0,i)],me:i};me.live=false;return begin(c);
+        const c={st:Math.round(num(m.c.st,0,7)),len:Math.round(num(m.c.len,0,2)),lv:Math.round(num(m.c.lv,0,3)),team:!!m.c.team&&ps.length===4,ps:[...ps.slice(i),...ps.slice(0,i)],me:i};me.live=false;return begin(c);
       }
       hear(m);
     });
@@ -1293,10 +1297,15 @@ function goMatch(){
   if(!net.peers.some(p=>p.ok)){show('net');say('まだ、だれも来ていません。合言葉を伝えて待ってください。');return}
   const c=lineUp();net.live=false;c.ps.forEach((q,i)=>{if(q.p){q.p.side=i;post(q.p.c,{k:'go',i,c:{st:c.st,len:c.len,lv:c.lv,team:c.team,ps:c.ps.map(o=>({k:o.k,g:o.g,cpu:o.cpu}))}})}});begin(c);
 }
+function goLabel(){
+  const on=!!net,h=on&&net.host,n=roomRule().n,full=on&&net.peers.filter(p=>p.ok).length+1>=n;
+  $('go').textContent=!on?'CPUと対戦':h?'みんなと対戦':'開始待ち';
+  if(!on||h){const s=document.createElement('small');s.textContent=`勝つと${prize(0,pair()?3:n,false,pick('len'),full?1:pick('lv'))}コイン`;$('go').append(s)}
+}
 function drawNet(){
-  const on=!!net,h=on&&net.host,people=on?h?net.peers.filter(p=>p.ok).length+1:net.ks.length:0,r=on?h?roomRule():net.r:null;
+  goLabel();  const on=!!net,h=on&&net.host,people=on?h?net.peers.filter(p=>p.ok).length+1:net.ks.length:0,r=on?h?roomRule():net.r:null;
   $('n-else').hidden=online;$('n-out').hidden=on||!online;$('n-in').hidden=!on;$('n-back').hidden=on;$('n-msg').textContent=netMsg;$('n-make').disabled=$('n-join').disabled=busy;
-  $('net').innerHTML=on?`部屋にもどる<small>${net.code}・${people}人</small>`:'通信対戦';$('go').textContent=!on?'CPUと対戦':h?'みんなと対戦':'開始待ち';$('go').disabled=on&&!h;$('again').textContent=on&&!h?'開始待ち':'もう一回';$('again').disabled=on&&!h;
+  $('net').innerHTML=on?`部屋にもどる<small>${net.code}・${people}人</small>`:'通信対戦';$('go').disabled=on&&!h;$('again').textContent=on&&!h?'開始待ち':'もう一回';$('again').disabled=on&&!h;
   if(!on)return;
   $('n-num').textContent=net.code;const ks=h?[pick('me'),...net.peers.filter(p=>p.ok).map(p=>p.k)]:net.ks,mine=h?0:net.i;
   const face=i=>i<ks.length?`<span class="${i===mine?'me':''}"><img src="${faces[ks[i]]}" alt=""><b>${i===mine?'あなた':KIND[ks[i]].name}</b></span>`:'<span class="cpu"><i>＋</i><b>空き・CPU</b></span>',all=Array.from({length:Math.max(r.n,ks.length)},(_,i)=>i);
@@ -1329,7 +1338,9 @@ function start(c){
   notice((rule.team?`なかまは${KIND[foes[1][0]].name}。2人の陣地を合わせて勝負！\n`:'')+`${stage.name}\n${stage.trait}`+(matchMedia('(pointer:fine)').matches?'\n矢印キーで移動、スペースで陣地':''),7);
 }
 // 勝ち・引き分け・負けでもらえるコイン。時間が長いほど、相手が強いほど多い
-function prize(rank,n){return Math.round((!rank?winner<0?70+n*5:60+n*30:rank===n-1?45:n===3?75:rank===1?95:65)*[.6,1,1.5][rule.len]*[.7,1,1.4][rule.lv]*mygear().luck/10)*5}
+// CPUが1人もいない対戦では、強さの設定をコインに影響させない
+const PAY=[.7,1,1.6,.4];
+function prize(rank,n,tie=winner<0,len=rule.len,lv=foes.some(f=>f[2])?rule.lv:1){return Math.round((!rank?tie?70+n*5:60+n*30:rank===n-1?45:n===3?75:rank===1?95:65)*[.6,1,1.5][len]*PAY[lv]*mygear().luck/10)*5}
 function result(){
   phase='over';$('big').textContent='';let n=heroes.length,mine=0;
   if(rule.team){
@@ -1714,7 +1725,7 @@ on2('who-ok',()=>{show('gear');tick2()});on2('gear-back',()=>show('who'));on2('g
 on2('gacha-back',()=>show('gear'));on2('pull-1',()=>pull(1));on2('pull-10',()=>pull(10));
 on2('mode-back',()=>show('gear'));for(const n of ['go','again'])on2(n,goMatch);on2('over-who',()=>show('who'));on2('over-gear',()=>show('gear'));on2('over-gacha',()=>show('gacha'));on2('quit',()=>{if(net)leave('部屋を出ました。');else show('mode')});on2('net',()=>{netMsg='';show('net');tick2()});on2('n-back',()=>show('mode'));on2('n-set',()=>show(net&&!net.host?'gear':'mode'));on2('n-make',()=>{wake();openRoom()});on2('n-join',()=>{wake();$('n-code').blur();enterRoom($('n-code').value.trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)))});on2('n-go',goMatch);on2('n-mix',()=>{const l=mates();net.mate=l[(l.indexOf(mateNow())+1)%l.length];lobby();tick2()});on2('n-inv',inviteLink);on2('n-bye',()=>leave('部屋を出ました。'));
 $('n-code').value=invite;$('n-code').addEventListener('keydown',e=>{if(e.key==='Enter')$('n-join').click()});
-$('menu').addEventListener('change',e=>{if(e.target.name==='slot'){fillBag();return}save();if(e.target.name==='ppl')sayCrowd();if(['ppl','len','lv'].includes(e.target.name))tick2();if(e.target.name==='st'){stLine.sync(pick('st'));showStage(true);tick2()}if(e.target.name==='me'){whoLine.sync(pick('me'));sign();tint();stand();heroes[0].land=now;tick2()}});
+$('menu').addEventListener('change',e=>{if(e.target.name==='slot'){fillBag();return}save();if(e.target.name==='ppl')sayCrowd();if(['ppl','len','lv'].includes(e.target.name)){goLabel();tick2()}if(e.target.name==='st'){stLine.sync(pick('st'));showStage(true);tick2()}if(e.target.name==='me'){whoLine.sync(pick('me'));sign();tint();stand();heroes[0].land=now;tick2()}});
 $('s-gacha').addEventListener('pointerdown',()=>{if(roll&&!roll.done&&now-roll.at>.3)roll.at=Math.min(roll.at,now-STRIKE[2]+.02)});   // 演出はタップで飛ばせる
 addEventListener('resize',()=>{size();if(screen==='gear')drawBag()});
 shoot();document.querySelectorAll('#who img').forEach((e,i)=>e.src=dolls[i]);
